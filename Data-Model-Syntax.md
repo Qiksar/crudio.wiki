@@ -184,6 +184,47 @@ Put another way... If you rely on people to create test data, a few things gener
 
 So the mission for Crudio started out with needing to create lots of data, that looked like people might have created it, but which included a good range of values, and lots and lots of rows where required.
 
+## Snippets
+
+Snippets define a type of field that can be reused on multiple entities. 
+
+Common snippets appear in `base_snippets.json`, so they can be included into any data model and reused.
+
+Each snippet is a field definition which can be used on any Entity, just as we saw in our `Person` example above.
+
+[From base_snippets.json](https://github.com/Qiksar/crudio/blob/main/repo/base_snippets.json)
+
+```json
+	"snippets": {
+		"id": {
+			"type": "uuid",
+			"name": "id",
+			"key": true,
+			"generator": "[uuid]"
+		},
+		"firstname": {
+			"type": "string",
+			"name": "firstname",
+			"generator": "[firstname]"
+		},
+		"lastname": {
+			"type": "string",
+			"name": "lastname",
+			"generator": "[lastname]"
+		},
+		"address": {
+			"type": "string",
+			"name": "address",
+			"generator": "[address]"
+		},
+		"email": {
+			"type": "string",
+			"name": "email",
+			"generator": "[!firstname].[!lastname]@[server].[tld]"
+		}
+	}
+```
+
 ## Entities
 Entities can be thought of as data objects and rows of data in a database table.
 
@@ -231,7 +272,6 @@ When setting up complex data models, Crudio can handle special cases where entit
 In the example data model provided in Crudio, we create Organisations, and when each Organisation is created, we create related Users, and some Users are placed in special roles, and all Users are placed in departments. 
 
 An example is a CEO role, being assigned to a specific User. When Crudio creates the Organisation, only one of its Users is assigned the role of CEO. This demonstrates that Crudio can create very specific relationships between objects in accordance with our requirements.
-
 
 # Describing Entities in the Data model
 
