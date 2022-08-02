@@ -62,7 +62,7 @@ An Entity can either be a fully described piece of data, such as a `ThermometerR
 
 `Person` is `abstract`, so Crudio will not create such a table in the database. Instead, any other Entity that `inherits` `Person` will copy the fields from `Person`, and they will be populated by the same generators, so our data will be consistent.  
 
-From: [base_generators.json](../repo/repo.json)
+From: [base_generators.json](https://github.com/Qiksar/crudio/blob/main/repo/base_generators.json)
 ```
   "entities": {
   		"Person": {
@@ -102,6 +102,8 @@ In the `Person` Entity we see it using `snippets`, more on that below. `Person` 
 Snippets are just predefined fields that can be used on any other Entity. So rather than `Person` defining what a firstname and lastname are, we use the `firstname` and `lastname` snippets. We prefer to keep the most common snippets in `base_snippets.json`.
 
 Each snippet is a field definition which can be used on any other Entity, just as we saw in our `Person` example above.
+
+[From base_snippets.json](https://github.com/Qiksar/crudio/blob/main/repo/base_snippets.json)
 
 ```json
 	"snippets": {
