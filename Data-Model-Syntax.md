@@ -17,7 +17,7 @@ Read on to understand how to:
 
 # Quick Reference - Extracts from an Example Data Model
 
-Let's peek at the [base_generators.json](../repo/base_generators.json) file to understand a data model by beginning with the end in mind. 
+Let's peek at the [base_generators.json](https://github.com/Qiksar/crudio/blob/main/repo/base_generators.json) file to understand a data model by beginning with the end in mind. 
 
 Crudio can create a database filled with great looking data. How does it do that?
 
