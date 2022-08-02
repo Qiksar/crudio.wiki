@@ -10,7 +10,7 @@ Crudio creats test data very quickly, and requires no user input after configura
 
 Read on to understand how to:
 
-- describe a data model
+- describe a data model - [example data model](https://github.com/Qiksar/crudio/blob/main/repo/repo.json)
 - populate the data model with Entities
 - ensure Entities have data values which look sensible, even though they are randomly created
 - connect Entities using relationships
