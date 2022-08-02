@@ -8,7 +8,9 @@
 # Welcome to Crudio!
 
 ## What is Crudio?
-Crudio enables you to rapidly create a database and fill it with great looking test data by creating data model in a simple JSON file that describes the tables you need, how they are related and what data they contain.
+Crudio enables you to rapidly create a database and fill it with great looking test data by creating a data model in JSON, which describes the tables you want, how they are related and the data they should contain.
+
+Each time you modify your data model, run Crudio, and a completely new database will be built with new data. It is the perfect way to create databases for unit tests, especially where you need a large amount of data. 
 
 ## Why use Crudio?
 When you need to build a prototype app or service that involves a database, you have so many hoops to go through before you can write your first line of code. 
