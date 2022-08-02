@@ -1,10 +1,10 @@
 # Crudio Syntax Introduction
 
-Crudio provides a convenient and powerful way of describing a data model, that in turn describes how a database should be created and populated with test data.
+Crudio provides a convenient and powerful way of describing a data model using a JSON format which is validated by a schema.
 
-For example, we can quickly describe an Organisation, Departments, and Roles, then place people in those roles and departments. 
+The data model describes how a database and its tables should be created and populated with test data.
 
-But moreover, we can create many Organisations, and each will be automatically populated with Users spread across the multiple departmens, and every user will be assigned a role. 
+We can quickly describe how Organisations, Departments, Roles, and Users interconnect, and how we create names for each. As each Organisation, is created it is automatically populated with Users spread across the multiple departments, and every user will be assigned a role. 
 
 Crudio creates test data very quickly, and requires no user input after configuration, therefore it is perfect for quickly generating awesome databases for prototype apps and services.
 
@@ -17,11 +17,11 @@ Read on to understand how to:
 
 # Quick Reference - Extracts from an Example Data Model
 
-Let's peek at the [base_generators.json](https://github.com/Qiksar/crudio/blob/main/repo/base_generators.json) file to understand a data model by beginning with the end in mind. 
-
-Crudio can create a database filled with great looking data. How does it do that?
-
 First of all we need to think about the types of data that we will store. Let's think about people as a datatype. In our model `Users` and `Clients` are a `Person`, so if we figure out how to create names for people, then we have a good start on creating users and clients.
+
+So the first concept to understand is an `Entity`, and to populate an Entity with data we need to use `Generators`.
+
+Let's peek at the [base_generators.json](https://github.com/Qiksar/crudio/blob/main/repo/base_generators.json) file to understand what `Generators` look like. 
 
 ## Data Generators
 
@@ -56,13 +56,11 @@ In order to generate a person we need multiple data fields, such as a `title`, `
 
 ##  Entities Use Generators
 
-First of all, the term `Entities` relates to a concept, it's like saying that there are different types of things in the world.
+First of all, the term `Entities` relates to a concept, it's like saying that there are different types of things in the world. The related term `Entity` refers to a specific type of data, like a person, organisation, or customer. 
 
-Then, the related term `Entity` refers to a specific type of data, like a person, organisation, or customer. 
+An Entity can either be a fully described type of data, such as a `ThermometerReading`, which could have a temperature, date and time, or a `Person`, as seen in our example data model, which is `abstract`, meaning it is a building block used to create more specific entities like `User`. 
 
-An Entity can either be a fully described piece of data, such as a `ThermometerReading`, which could have a temperature, date and time, or a `Person`, as seen in our example data model, which is `abstract`, meaning it is a building block used to create more specific entities. 
-
-`Person` is `abstract`, so Crudio will not create such a table in the database. Instead, any other Entity that `inherits` `Person` will copy the fields from `Person`, and they will be populated by the same generators, so our data will be consistent.  
+`Person` is `abstract`, so Crudio will not create such a table in the database. Instead, any other Entity that `inherits` `Person` will copy its fields which will be populated according to the generators assigned to `Person`, so our data will be consistent.
 
 From: [base_generators.json](https://github.com/Qiksar/crudio/blob/main/repo/base_generators.json)
 ```
@@ -97,13 +95,44 @@ From: [base_generators.json](https://github.com/Qiksar/crudio/blob/main/repo/bas
 }
 ```
 
-In the `Person` Entity we see it using `snippets`, more on that below. `Person` defines fields for date of birth and height , and those field definitions are using generators for `[dob]`, `[weight]` and `[height]`.
+In the `Person` Entity we see it using `snippets`, more on that below. `Person` defines fields for date of birth, weight and height, and those field definitions are using generators for `[dob]`, `[weight]` and `[height]`. The entity will be created, and then random data will be created by the generators and assigned to a new `Person`.
+
+`Person` is not actually going to be a table in our database. Rather, `User` will be a table in the database, and so will `Client`, and both of these Entities inherit (copy fields from) `Person`. 
+
+Any fields that a `Person` has, the `User` and `Client` will also have. So, using `inherit` reuses parts of our data model, increasing our speed of development and consistency within our data model.
+
+```
+"User": {
+  "count": 50,
+  "inherits": "Person",
+  "fields": {
+    "email": {
+      "unique": true,
+      "generator": "[user_email]"
+    }
+  },
+  "relationships": [
+    {
+      "type": "one",
+      "to": "Organisation"
+    },
+    {
+      "type": "one",
+      "to": "OrganisationDepartment"
+    },
+    {
+      "type": "one",
+      "to": "OrganisationRole"
+    }
+  ]
+},
+```
 
 ## Entities Use Snippets
 
-Snippets are just predefined fields that can be used on any other Entity. So rather than `Person` defining what a firstname and lastname are, we use the `firstname` and `lastname` snippets. We prefer to keep the most common snippets in `base_snippets.json`.
+Snippets are just predefined fields that can be used on any Entity. So rather than `Person` defining what a firstname and lastname are, we use the `firstname` and `lastname` snippets. We keep the most common snippets in `base_snippets.json`, so they can be included into any data model and reused.
 
-Each snippet is a field definition which can be used on any other Entity, just as we saw in our `Person` example above.
+Each snippet is a field definition which can be used on any Entity, just as we saw in our `Person` example above.
 
 [From base_snippets.json](https://github.com/Qiksar/crudio/blob/main/repo/base_snippets.json)
 
@@ -138,38 +167,6 @@ Each snippet is a field definition which can be used on any other Entity, just a
 	}
 ```
 
-So to complete the story of our data model...
-
-`Person` is not actually going to be a table in our database. Rather, `User` will be a table in the database, and so will `Client`, and both of these Entities inherit (copy fields from) `Person`. 
-
-Any fields that a `Person` has, the `User` and `Client` will also have. So, using `inherit` reuses parts of our data model, increasing our speed of development and consistency within our data model.
-
-```
-"User": {
-  "count": 50,
-  "inherits": "Person",
-  "fields": {
-    "email": {
-      "unique": true,
-      "generator": "[user_email]"
-    }
-  },
-  "relationships": [
-    {
-      "type": "one",
-      "to": "Organisation"
-    },
-    {
-      "type": "one",
-      "to": "OrganisationDepartment"
-    },
-    {
-      "type": "one",
-      "to": "OrganisationRole"
-    }
-  ]
-},
-```
 # Wrapping up the Quick Start
 Do take time to read the additional documentation and example JSON files in the `repo` folder. These files are intended to help us automatically test Crudio, thoroughly, but are also intended to be a resource from which you can learn.
 
