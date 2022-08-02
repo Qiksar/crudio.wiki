@@ -346,7 +346,7 @@ Crudio will again take care of everything. Our earlier descriptions express how 
 
 Finally, if we omit the name of the relationship (i.e. the name of the join table) then Crudio will form it by joining the related table names together, e.g. BlogTag.
 
-# Crudio Triggers 
+# Triggers 
 
 Below is a simple description of an `Organisation` data object, which will lead to the creation of an `Organisations` data table in the database.
 
