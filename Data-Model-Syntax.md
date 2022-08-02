@@ -6,7 +6,7 @@ For example, we can quickly describe an Organisation, Departments, and Roles, th
 
 But moreover, we can create many Organisations, and each will be automatically populated with Users spread across the multiple departmens, and every user will be assigned a role. 
 
-Crudio creats test data very quickly, and requires no user input after configuration, therefore it is perfect for quickly generating awesome databases for prototype apps and services.
+Crudio creates test data very quickly, and requires no user input after configuration, therefore it is perfect for quickly generating awesome databases for prototype apps and services.
 
 Read on to understand how to:
 
@@ -23,7 +23,7 @@ Crudio can create a database filled with great looking data. How does it do that
 
 First of all we need to think about the types of data that we will store. Let's think about people as a datatype. In our model `Users` and `Clients` are a `Person`, so if we figure out how to create names for people, then we have a good start on creating users and clients.
 
-## Introducing Generators
+## Data Generators
 
 Generators are the feature used to create values that are assigned to the data fields of our entities, e.g. the names of people...
 
@@ -50,7 +50,7 @@ Generators are the feature used to create values that are assigned to the data f
 }
 ```
 
-In order to generate a person we need multiple data fields, such as a `title`, `firstname` and `lastname`.  We could also create a single `fullname` data fiel`d, which adds all of the other name parts together. This is exactly what the generators above enable us to do.  
+In order to generate a person we need multiple data fields, such as a `title`, `firstname` and `lastname`.  We could also create a single `fullname` data field, which adds all of the other name parts together. This is exactly what the generators above enable us to do.  
 
 ##  Entities Use Generators
 
@@ -168,25 +168,7 @@ Any fields that a `Person` has, the `User` and `Client` will also have. So, usin
   ]
 },
 ```
-
-## Example Complex Generator
-
-We say that Crudio creates great looking data. Here is why...
-
-In the above example of `User` we see the `email` field using the `[user_email]` generator. Most data generation tools might create a 'randomtext@email.com'.
-
-If you read into the example repo, you will see this:
-
-```
-{
-        "name": "user_email",
-        "values": "[!~firstname].[!~lastname]@[!~Organisation.name].com"
-},
-```
-
-The `User` will have its own randomly generated `firstname` and `lastname`, so the email address will use that exact name, and the organisation that the user is connected to, in order to create the perfect email address. So when we look at users and their emails, they will all make sense. It is so much easier to test and explain issues, or demonstrate your prototype to people, when the data just looks this great!
-
-## Wrapping up the Quick Start
+# Wrapping up the Quick Start
 Do take time to read the additional documentation and example JSON files in the `repo` folder. These files are intended to help us automatically test Crudio, thoroughly, but are also intended to be a resource from which you can learn.
 
 # Describing a Data Model - Key Aspects
@@ -227,9 +209,6 @@ An example of a Generator is, `transport: "car;boat;plane;scooter;bus;train"`, w
 
 Also, `age: "10>87"`, instructs Crudio to create a random number within the specified range.
 
-
-## Generators in More Detail
-
 ## Relationships
 
 One of two relationship types are available to connect Entities to each other:
@@ -244,87 +223,16 @@ Instead, we use a join table, where a row in such a table, carries the ID of the
 
 `one to many` and `many to many` relationship types are very common, in database design. If these concepts are unfamiliar to you, it is worth taking some time to study a little bit more about database design. It will help you understand even more about why Crudio is so useful.  
 
-## Scripts (Triggers)
+## Triggers
 
-Currently, the concept of a Script is only applied to what is internally referred to as a Trigger, in Crudio. Meaning, when a new instance of an Entity is created, Crudio looks for scripts that have to be run for that new Entity instance. This is how Organisations, Users, Roles and Departments are all perfectly interconnected when a new Organisation is created.
+The term `Triggers` is used to describe actions which are executed when a specific event occurs, currently only when a new Entity Instance is created.
 
-The term `Triggers` is used to describe actions which are executed when a specfic event occurs, currently only when a new Entity Instance is created.
-
-When setting up complex data models, Crudio can handle special cases where entity relationships exist within a very contrained context. The best way to describe how Scripts work is to think of them like triggers, which are executed every time an Entity is created.
+When setting up complex data models, Crudio can handle special cases where entity relationships exist within a very constrained context. The best way to describe how Scripts work is to think of them like triggers, which are executed every time an Entity is created.
 
 In the example data model provided in Crudio, we create Organisations, and when each Organisation is created, we create related Users, and some Users are placed in special roles, and all Users are placed in departments. 
 
 An example is a CEO role, being assigned to a specific User. When Crudio creates the Organisation, only one of its Users is assigned the role of CEO. This demonstrates that Crudio can create very specific relationships between objects in accordance with our requirements.
 
-### Dates
-Here is a quick and easy way to create dates. 
-TODO: We actually need to improve date creation though.
-
-```json
-		"day": "1>28",
-		"month": "1>12",
-		"year": "1970>2021",
-```
-
-The generators above create a random day, month and year ranging from the low number to the high number, i.e. "low>high"
-This is great, but not awesome. We want to avoid creating a date for 31st of February, which is why our day generator is "1>28"
-
-### Technical Data
-
-See how the generators below all interconnect to create ranges of IP Addresses and MAX addresses.
-
-It all a simple question of how do you create a little snippet of information, that looks sensible, and then use snippets to build more complex types of data.
-
-```json
-    "positive_byte": "1>255",
-    "byte": "0>255",
-    "hex_digit": "0;1;2;3;4;5;6;7;8;9;A;B;C;D;E;F;",
-    "hex": "[hex_digit][hex_digit]",
-    "mac_address": "[hex]:[hex]:[hex]:[hex]:[hex]:[hex]",
-    "ipaddress": "[positive_byte].[byte].[byte].[byte]",
-    "ipv6address": "[hex][hex]:[hex][hex]:[hex][hex]:[hex][hex]:[hex][hex]:[hex][hex]:[hex][hex]:[hex][hex]",
-```
-
-### Using Lookup and Cleanup
-
-Consider the following generator
-```
-		"user_email": "[!~firstname].[!~lastname]@[!~Organisation.name].com",
-```
-
-Get the firstname field from the current record then make it lower case and remove any spaces `[!~firstname]`
-Same for lastname `[!~lastname]`
-
-Next, get the name field from the Organisation, which is connected to the current record, and remove spaces and make it lowercase `[!~Organisation.name]`
-
-This is really powerful, because now when we generate users, their emails can look like they below to the organisation which they are connected to. 
-
-All we have to do is use the `[user_email]` generator like this:
-
-```json
-    "User": {
-        "count": 0,
-        "inherits": "Person",
-        "email": {
-            "unique": true,
-            "generator": "[user_email]"
-        },
-        "relationships": [
-            {
-                "type": "one",
-                "to": "Organisation"
-            },
-            {
-                "type": "one",
-                "to": "OrganisationDepartment"
-            },
-            {
-                "type": "one",
-                "to": "OrganisationRole"
-            }
-        ]
-    }
-```
 
 # Describing Entities in the Data model
 
