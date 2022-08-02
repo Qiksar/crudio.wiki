@@ -25,6 +25,8 @@ First of all we need to think about the types of data that we will store. Let's 
 
 ## Data Generators
 
+[See detailed information here](https://github.com/Qiksar/crudio/wiki/Data-Model-Syntax----Generators)
+
 Generators are the feature used to create values that are assigned to the data fields of our entities, e.g. the names of people...
 
 ```json
